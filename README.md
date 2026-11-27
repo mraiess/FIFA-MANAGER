@@ -70,7 +70,7 @@ The navbar is hidden on `/login` and `/register`. Add, edit, and logout routes r
 
 - `src/store.js` — Redux store, 5 reducers (`leagues`, `clubs`, `players`, `matchs`, `auth`), `combineReducers`, action creators, `loggerMiddleware`, `redux-thunk`, seed data, and the leagues API thunk.
 - `src/App.jsx` — all routes, pages, and simple presentational components.
-- `src/App.css` — shared CSS for cards, grids, forms, filters, badges, navbar, and responsive layout. The visual styling uses presets adapted from [tools.ui-layouts.com](https://tools.ui-layouts.com/): **Dark Grid** + **Elliptical Green** for the auth background, **Floating Card** / **Inset Highlight** for the auth card, **Layered Card** for content cards, and a green-recolor of **Soft Glow** for buttons.
+- `src/App.css` — shared CSS for cards, grids, forms, filters, badges, navbar, and responsive layout. The premium visual direction combines the original **Dark Grid / Elliptical Green** preset from [tools.ui-layouts.com](https://tools.ui-layouts.com/) for the auth screen, bento/spotlight cards inspired by [ui.aceternity.com](https://ui.aceternity.com/), and glow/shimmer interactions inspired by [magicui.design](https://magicui.design/).
 
 ## Screenshots
 

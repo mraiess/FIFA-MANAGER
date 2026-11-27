@@ -141,7 +141,28 @@ function Logout() {
 function Home() {
   const { leagues, clubs, players, matchs } = useSelector((s) => s);
   const upcoming = matchs.filter((m) => m.status !== 'Terminé').sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
+  const next = upcoming[0];
   return <Page title="Tableau de bord" subtitle="Toute la gestion de vos compétitions en un seul endroit">
+    <section className="hero-panel">
+      <div className="hero-copy">
+        <span className="hero-kicker">Saison 2026 · Centre de commande</span>
+        <h2>Chaque match commence ici.</h2>
+        <p>Championnats, clubs, joueurs et affiches à venir : tout le terrain de jeu réuni dans un seul tableau de bord.</p>
+        <div className="hero-actions">
+          <Link className="btn" to="/matchs"><FaCalendarAlt /> Voir les matchs</Link>
+          <Link className="btn ghost" to="/addMatch"><FaPlus /> Programmer un match</Link>
+        </div>
+      </div>
+      <div className="hero-board" aria-hidden="true">
+        <span className="hero-board-label">Prochaine affiche</span>
+        <div className="hero-board-teams">
+          <span>{next ? (byId(clubs, next.homeClubId)?.abbreviation || 'DOM') : '—'}</span>
+          <strong>VS</strong>
+          <span>{next ? (byId(clubs, next.awayClubId)?.abbreviation || 'EXT') : '—'}</span>
+        </div>
+        <span className="hero-board-date">{next ? next.date.slice(0, 10) : 'Aucun match prévu'}</span>
+      </div>
+    </section>
     <Stats items={[
       { label: 'Championnats', value: leagues.length, icon: <FaTrophy /> },
       { label: 'Clubs', value: clubs.length, icon: <FaUsers /> },
