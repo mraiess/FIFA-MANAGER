@@ -1,70 +1,117 @@
-# Getting Started with Create React App
+# TP9 React / Redux — FIFA
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A small FIFA management SPA built with React (Create React App) and classic Redux.
 
-## Available Scripts
+The app manages **leagues**, **clubs**, **players**, and **matchs** with list, details, add, and edit pages. It also includes authentication (login / register / logout), a dashboard with entity counts and the next 5 matches, filters, and column sorting.
 
-In the project directory, you can run:
+## Run locally
 
-### `npm start`
+```bash
+npm install
+npm start
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Open <http://localhost:3000>.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+Production build:
 
-### `npm test`
+```bash
+npm run build
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Demo account
 
-### `npm run build`
+The auth state starts empty, so a demo account is seeded in `src/store.js`:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+- **Email / username:** `admin`
+- **Password:** `admin`
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+You can also register a new account from `/register`.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Data
 
-### `npm run eject`
+The initial leagues are fetched from:
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```text
+https://worldcup26.ir/get/soccer/leagues
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+If the API is unavailable, local seed data is used instead. Clubs, players, and matches use local demo data stored in the Redux store for the session.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Routes
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+| Path | Description |
+| --- | --- |
+| `/` | Dashboard (counts + next 5 matches) |
+| `/about` | About page |
+| `/login` | Login |
+| `/register` | Registration |
+| `/logout` | Logout |
+| `/leagues` | Leagues list |
+| `/leagues/:id` | League details |
+| `/addLeague` | Add a league |
+| `/leagues/:id/edit` | Edit a league |
+| `/clubs` | Clubs list |
+| `/clubs/:id` | Club details |
+| `/addclub` | Add a club |
+| `/clubs/:id/edit` | Edit a club |
+| `/players` | Players list |
+| `/players/:id` | Player details |
+| `/addplayer` | Add a player |
+| `/players/:id/edit` | Edit a player |
+| `/matchs` | Matches list |
+| `/matchs/:id` | Match details |
+| `/addMatch` | Add a match |
+| `/matchs/:id/edit` | Edit a match |
 
-## Learn More
+The navbar is hidden on `/login` and `/register`. Add, edit, and logout routes require authentication; `loggerMiddleware` redirects anonymous users to `/login`.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Code structure
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+- `src/store.js` — Redux store, 5 reducers (`leagues`, `clubs`, `players`, `matchs`, `auth`), `combineReducers`, action creators, `loggerMiddleware`, `redux-thunk`, seed data, and the leagues API thunk.
+- `src/App.jsx` — all routes, pages, and simple presentational components.
+- `src/App.css` — shared CSS for cards, grids, forms, filters, badges, navbar, and responsive layout. The visual styling uses presets adapted from [tools.ui-layouts.com](https://tools.ui-layouts.com/): **Dark Grid** + **Elliptical Green** for the auth background, **Floating Card** / **Inset Highlight** for the auth card, **Layered Card** for content cards, and a green-recolor of **Soft Glow** for buttons.
 
-### Code Splitting
+## Screenshots
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+Protected pages are shown after logging in with the demo account.
 
-### Analyzing the Bundle Size
+### Login
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+![Login page](docs/screenshots/login.png)
 
-### Making a Progressive Web App
+### Register
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+![Register page](docs/screenshots/register.png)
 
-### Advanced Configuration
+### Dashboard
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+![Dashboard](docs/screenshots/dashboard.png)
 
-### Deployment
+### Leagues
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+![Leagues list](docs/screenshots/leagues.png)
 
-### `npm run build` fails to minify
+### League details
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+![League details](docs/screenshots/league-details.png)
+
+### Clubs
+
+![Clubs list](docs/screenshots/clubs.png)
+
+### Players
+
+![Players list](docs/screenshots/players.png)
+
+### Matchs
+
+![Matchs list](docs/screenshots/matchs.png)
+
+### Add a match
+
+![Add match form](docs/screenshots/add-match.png)
+
+### About
+
+![About page](docs/screenshots/about.png)
