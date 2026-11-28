@@ -1,8 +1,13 @@
 # TP9 React / Redux — FIFA
 
-A small FIFA management SPA built with React (Create React App) and classic Redux.
+A small FIFA management SPA built with React (Create React App) and classic Redux. Leagues, clubs, players, match fixtures, and standings come from the live [World Cup 26 football API](https://worldcup26.ir/football-api); local seed data remains only as an offline fallback.
 
-The app manages **leagues**, **clubs**, **players**, and **matchs** with list, details, add, and edit pages. It also includes authentication (login / register / logout), a dashboard with entity counts and the next 5 matches, filters, and column sorting.
+The app manages **leagues**, **clubs**, **players**, and **matchs** with list, details, add, and edit pages. It also includes authentication (login / register / logout), a dashboard with entity counts and the next 5 matches, filters, column sorting, charts and insights, global search, a refresh button, and league standings.
+
+## GitHub
+
+- Code: <https://github.com/mraiess/react-work-path/tree/tp9>
+- This README: <https://github.com/mraiess/react-work-path/blob/tp9/README.md>
 
 ## Run locally
 
@@ -30,13 +35,20 @@ You can also register a new account from `/register`.
 
 ## Data
 
-The initial leagues are fetched from:
+The dashboard dispatches `refreshAll()` on first load, and the refresh button in the navbar calls the same thunk. All data is normalized into the assignment's object shapes before it reaches the reducers.
 
 ```text
 https://worldcup26.ir/get/soccer/leagues
+https://worldcup26.ir/get/soccer/leagues/:slug/clubs
+https://worldcup26.ir/get/soccer/leagues/:slug/clubs/:id
+https://worldcup26.ir/get/soccer/leagues/:slug/standings
+https://worldcup26.ir/get/soccer/fixtures?status=scheduled&limit=200
+https://worldcup26.ir/get/soccer/meta
 ```
 
-If the API is unavailable, local seed data is used instead. Clubs, players, and matches use local demo data stored in the Redux store for the session.
+Match details are rendered from the normalized fixture already loaded into Redux; no extra fixture-detail request is needed. Player details come from the `roster` embedded in each club response. If an API request fails, the app keeps the previous state and falls back to local seed data where possible; a status badge and dashboard banner report partial/failed loads instead of silently showing stale data.
+
+Because the API is public and read-only, add/edit forms still work as local Redux session operations so the assignment behavior is preserved. The API is CORS-enabled and needs no key.
 
 ## Routes
 
@@ -68,13 +80,23 @@ The navbar is hidden on `/login` and `/register`. Add, edit, and logout routes r
 
 ## Code structure
 
-- `src/store.js` — Redux store, 5 reducers (`leagues`, `clubs`, `players`, `matchs`, `auth`), `combineReducers`, action creators, `loggerMiddleware`, `redux-thunk`, seed data, and the leagues API thunk.
-- `src/App.jsx` — all routes, pages, and simple presentational components.
-- `src/App.css` — shared CSS for cards, grids, forms, filters, badges, navbar, and responsive layout. The premium visual direction combines the original **Dark Grid / Elliptical Green** preset from [tools.ui-layouts.com](https://tools.ui-layouts.com/) for the auth screen, bento/spotlight cards inspired by [ui.aceternity.com](https://ui.aceternity.com/), and glow/shimmer interactions inspired by [magicui.design](https://magicui.design/).
+- `src/store.js` — Redux store, 7 reducers: the assignment's 5 (`leagues`, `clubs`, `players`, `matchs`, `auth`) plus the extras `standings` and `meta`; `combineReducers`, action creators, `loggerMiddleware`, `redux-thunk`, API mappers/thunks, concurrency-limited fetching, and offline seed data.
+- `src/App.jsx` — all routes, pages, and simple presentational components, including `GlobalSearch`, `DataStatus`, `InsightPanel`, `Bar`, and `StandingTable`.
+- `src/App.css` — shared CSS for cards, grids, forms, filters, badges, navbar, charts, standings, and responsive layout. The premium visual direction combines the original **Dark Grid / Elliptical Green** preset from [tools.ui-layouts.com](https://tools.ui-layouts.com/) for the auth screen, bento/spotlight cards inspired by [ui.aceternity.com](https://ui.aceternity.com/), and glow/shimmer interactions inspired by [magicui.design](https://magicui.design/).
+
+## Extras
+
+- **Charts + insights** — dashboard bars show entity distribution and upcoming-fixture density.
+- **Global search** — jump to matching leagues, clubs, players, or matchs from the navbar.
+- **Refresh button** — re-runs `refreshAll()` without reloading the page.
+- **League standings** — league details fetch and display the official table.
+- **Enhanced looks** — premium dark theme, responsive cards, badges, glows, and empty/error states.
+
+The recognizable pre-live snapshot is tagged `before-live-api-and-extras`; compare it with the current `tp9` branch to review the API conversion and extras.
 
 ## Screenshots
 
-Protected pages are shown after logging in with the demo account.
+Protected pages are shown after logging in with the demo account. Screenshots show the live API data and the current dark UI.
 
 ### Login
 
