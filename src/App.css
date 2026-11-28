@@ -958,7 +958,11 @@ table.standings td:nth-child(2) { text-align: left; }
 .rank-mid { background: rgba(116, 220, 255, .12); color: var(--cyan); }
 .rank-bottom { background: rgba(255, 122, 122, .12); color: var(--danger); }
 
-.match-teams { display: flex; align-items: center; justify-content: center; gap: .8rem; flex-wrap: wrap; }
+.match-teams { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .55rem; }
+.match-teams .team-side { display: flex; align-items: center; gap: .45rem; min-width: 0; }
+.match-teams .team-home { justify-content: flex-end; text-align: right; }
+.match-teams .team-away { justify-content: flex-start; text-align: left; }
+.match-teams .team-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; }
 .match-teams .logo { display: inline-grid; place-items: center; width: 34px; height: 34px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: rgba(57, 230, 160, .08); color: var(--green); font-size: .78rem; }
 .match-teams .logo img { width: 100%; height: 100%; object-fit: contain; }
 .match-teams strong { font-size: .9rem; }

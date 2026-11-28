@@ -51,11 +51,15 @@ export function MatchCard({ match }) {
   const away = matchTeam(match, 'away', clubs);
   const teamBadge = (team) => <span className="avatar small-avatar">{isImage(team.logo) ? <img src={team.logo} alt="" /> : team.abbreviation?.slice(0, 2) || '⚽'}</span>;
   return <div className="card item">
-    <div className="card-top"><span className="badge">{match.status}</span>{teamBadge(away)}</div>
+    <div className="card-top"><span className="badge">{match.status}</span></div>
     <h3 className="match-teams" title={`${home.name} ${done ? `${show(match.homeScore)} - ${show(match.awayScore)}` : 'vs'} ${away.name}`}>
-      <span title={home.name}>{teamBadge(home)} <span className="team-name">{home.name}</span></span>
+      <span className="team-side team-home" title={home.name}>
+        <span className="team-name">{home.name}</span>{teamBadge(home)}
+      </span>
       <span className="score">{done ? `${show(match.homeScore)} - ${show(match.awayScore)}` : 'vs'}</span>
-      <span title={away.name}><span className="team-name">{away.name}</span></span>
+      <span className="team-side team-away" title={away.name}>
+        {teamBadge(away)}<span className="team-name">{away.name}</span>
+      </span>
     </h3>
     <p className="muted" title={`${byId(leagues, match.leagueId)?.name || ''} • ${match.date}`}>{byId(leagues, match.leagueId)?.name} • {match.date}</p>
     <div className="card-actions">
