@@ -1,11 +1,12 @@
 // ---- Thunks ----
-import { API, getJson, apiLeagueId, toNumber, logoFrom } from './apiHelpers';
+import { API, getJson, apiLeagueId, clearApiCache } from './apiHelpers';
 import { mapLeague, mapClub, mapPlayer, mapMatch, mapStandings } from './mappers';
 
 const uniqueBy = (list) => [...new Map(list.filter((x) => x.id).map((x) => [x.id, x])).values()];
 
-// Petit pool de requêtes : rapide, mais sans submerger l'API.
-const MAX_REQUESTS = 6;
+// getJson() file les requêtes et respecte le rythme de l'API ; un petit
+// nombre de workers suffit et évite d'accumuler des appels en attente.
+const MAX_REQUESTS = 2;
 const mapLimited = async (items, limit, worker) => {
   const results = new Array(items.length);
   let cursor = 0;
@@ -21,14 +22,24 @@ const mapLimited = async (items, limit, worker) => {
   }));
   return results;
 };
+
+// Un seul avertissement concis, même si plusieurs sous-requêtes échouent.
 const reportErrors = (dispatch, results, label) => {
-  const errors = results.filter((r) => !r.ok).map((r) => `${label} : ${r.error}`);
-  if (errors.length) dispatch({ type: 'data/error', payload: errors.slice(0, 3).join(' | ') });
-  return errors;
+  const failed = results.filter((r) => !r.ok).length;
+  if (failed) dispatch({ type: 'data/error', payload: `${label} : ${failed} ressource(s) indisponible(s)` });
+  return failed;
 };
 const settle = (promise) => promise.then((value) => ({ ok: true, value })).catch((error) => ({ ok: false, error }));
 
-export const fetchLeagues = () => async (dispatch, getState) => {
+// StrictMode et clics répétés ne doivent pas relancer la même récupération.
+const inflightThunks = new Set();
+const dedupe = (name, thunk) => (dispatch, getState) => {
+  if (inflightThunks.has(name)) return Promise.resolve(getState());
+  inflightThunks.add(name);
+  return Promise.resolve(thunk(dispatch, getState)).finally(() => inflightThunks.delete(name));
+};
+
+const loadLeagues = () => async (dispatch, getState) => {
   dispatch({ type: 'data/loading' });
   try {
     const data = await getJson(`${API}/leagues`);
@@ -36,14 +47,14 @@ export const fetchLeagues = () => async (dispatch, getState) => {
     dispatch({ type: 'leagues/set', payload: list });
     return list;
   } catch (error) {
-    dispatch({ type: 'data/error', payload: String(error) });
+    dispatch({ type: 'data/error', payload: `Championnats : ${error.message || error}` });
     return getState().leagues;
   } finally {
     dispatch({ type: 'data/ready' });
   }
 };
 
-export const fetchClubs = () => async (dispatch, getState) => {
+const loadClubs = () => async (dispatch, getState) => {
   const leagues = getState().leagues;
   if (!leagues.length) return getState().clubs;
   dispatch({ type: 'data/loadingClubs' });
@@ -55,15 +66,13 @@ export const fetchClubs = () => async (dispatch, getState) => {
     const all = results.flatMap((r) => (r.ok ? r.value : []));
     if (all.length) dispatch({ type: 'clubs/set', payload: uniqueBy(all) });
     reportErrors(dispatch, results, 'Clubs');
-  } catch (error) {
-    dispatch({ type: 'data/error', payload: String(error) });
   } finally {
     dispatch({ type: 'data/readyClubs' });
   }
   return getState().clubs;
 };
 
-export const fetchPlayers = () => async (dispatch, getState) => {
+const loadPlayers = () => async (dispatch, getState) => {
   const clubs = getState().clubs;
   if (!clubs.length) return getState().players;
   dispatch({ type: 'data/loadingPlayers' });
@@ -75,68 +84,70 @@ export const fetchPlayers = () => async (dispatch, getState) => {
     const all = results.flatMap((r) => (r.ok ? r.value : []));
     if (all.length) dispatch({ type: 'players/set', payload: uniqueBy(all) });
     reportErrors(dispatch, results, 'Joueurs');
-  } catch (error) {
-    dispatch({ type: 'data/error', payload: String(error) });
   } finally {
     dispatch({ type: 'data/readyPlayers' });
   }
   return getState().players;
 };
 
-export const fetchMatchs = () => async (dispatch, getState) => {
+const loadMatchs = () => async (dispatch, getState) => {
   const leagues = getState().leagues;
   if (!leagues.length) return getState().matchs;
   dispatch({ type: 'data/loadingMatchs' });
-  const errors = [];
   try {
+    // Les classements sont chargés à la demande dans la fiche championnat :
+    // inutile de récupérer 35 classements ici, les données de clubs suffisent.
     const results = await mapLimited(leagues, MAX_REQUESTS, async (league) => {
-      const [fixtures, table] = await Promise.all([
-        settle(getJson(`${API}/${league.slug}/fixtures?status=scheduled&limit=200`)),
-        settle(getJson(`${API}/${league.slug}/standings`)),
-      ]);
+      const fixtures = await settle(getJson(`${API}/${league.slug}/fixtures?status=scheduled&limit=200`));
       const teams = {};
       getState().clubs.filter((c) => c.leagueId === league.id).forEach((c) => {
         teams[c.id] = { name: c.name, logo: c.logo };
       });
-      (table.value?.children || []).forEach((child) => (child.standings?.entries || []).forEach((entry) => {
-        const id = toNumber(entry.team?.id);
-        if (id && !teams[id]) teams[id] = { name: entry.team?.displayName || entry.team?.name || '', logo: logoFrom(entry.team || {}) };
-      }));
       const matchs = (fixtures.value?.events || []).map((event) => mapMatch(event, league.id, teams));
-      return { matchs, table: table.value || {}, errors: [fixtures, table].filter((r) => !r.ok).map((r) => r.error) };
+      return { matchs, errors: fixtures.ok ? 0 : 1 };
     });
     const all = [];
-    const standings = {};
+    let failed = 0;
     results.forEach((result) => {
-      if (!result.ok) { errors.push(result.error); return; }
-      errors.push(...result.value.errors);
+      if (!result.ok) { failed += 1; return; }
+      failed += result.value.errors;
       all.push(...result.value.matchs);
-      standings[Number(result.value.table.id) || Object.keys(standings).length + 1] = mapStandings(result.value.table);
     });
     if (all.length) dispatch({ type: 'matchs/set', payload: uniqueBy(all).sort((a, b) => a.date.localeCompare(b.date)) });
-    if (Object.keys(standings).length) dispatch({ type: 'standings/set', payload: standings });
-    if (errors.length) dispatch({ type: 'data/error', payload: errors.slice(0, 3).map(String).join(' | ') });
-  } catch (error) {
-    dispatch({ type: 'data/error', payload: String(error) });
+    if (failed) dispatch({ type: 'data/error', payload: `Matchs : ${failed} ressource(s) indisponible(s)` });
   } finally {
     dispatch({ type: 'data/readyMatchs' });
   }
   return getState().matchs;
 };
 
-export const fetchLeagueStandings = (leagueId) => async (dispatch, getState) => {
+const loadLeagueStandings = (leagueId) => async (dispatch, getState) => {
   const slug = apiLeagueId(getState(), leagueId);
   try {
     const data = await getJson(`${API}/${slug}/standings`);
     dispatch({ type: 'standings/set', payload: { ...getState().standings, [Number(leagueId)]: mapStandings(data) } });
   } catch (error) {
-    dispatch({ type: 'data/error', payload: String(error) });
+    dispatch({ type: 'data/error', payload: `Classement : ${error.message || error}` });
   }
 };
 
-export const refreshAll = () => async (dispatch) => {
-  await dispatch(fetchLeagues());
-  await Promise.all([dispatch(fetchClubs()), dispatch(fetchMatchs())]);
-  await dispatch(fetchPlayers());
-  dispatch({ type: 'data/ready' });
+export const fetchLeagues = () => dedupe('leagues', loadLeagues());
+export const fetchClubs = () => dedupe('clubs', loadClubs());
+export const fetchPlayers = () => dedupe('players', loadPlayers());
+export const fetchMatchs = () => dedupe('matchs', loadMatchs());
+export const fetchLeagueStandings = (leagueId) => dedupe(`standings-${leagueId}`, loadLeagueStandings(leagueId));
+
+let refreshPromise = null;
+export const refreshAll = () => (dispatch) => {
+  if (refreshPromise) return refreshPromise;
+  refreshPromise = (async () => {
+    // Le bouton « Actualiser » doit relire l'API, malgré le cache anti-429.
+    clearApiCache();
+    await dispatch(fetchLeagues());
+    await dispatch(fetchClubs());
+    await dispatch(fetchPlayers());
+    await dispatch(fetchMatchs());
+    dispatch({ type: 'data/ready' });
+  })().finally(() => { refreshPromise = null; });
+  return refreshPromise;
 };

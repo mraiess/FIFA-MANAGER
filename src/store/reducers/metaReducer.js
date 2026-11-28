@@ -2,7 +2,7 @@ const metaReducer = (state = { loading: false, loadingClubs: false, loadingPlaye
   switch (action.type) {
     case 'data/loading': return { ...state, loading: true, error: '' };
     case 'data/ready': return { ...state, loading: false, loadedAt: new Date().toISOString() }; // garde les erreurs partielles
-    case 'data/error': return { ...state, loading: false, error: action.payload };
+    case 'data/error': return { ...state, error: action.payload };
     case 'data/loadingClubs': return { ...state, loadingClubs: true };
     case 'data/readyClubs': return { ...state, loadingClubs: false };
     case 'data/loadingPlayers': return { ...state, loadingPlayers: true };

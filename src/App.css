@@ -465,6 +465,7 @@ h3 { margin: .6rem 0 .2rem; font-size: 1.05rem; }
 }
 
 .card > * { position: relative; z-index: 1; }
+.card h3, .card p { min-width: 0; overflow-wrap: anywhere; }
 
 .card:hover {
   transform: translateY(-4px);
@@ -536,11 +537,14 @@ h3 { margin: .6rem 0 .2rem; font-size: 1.05rem; }
   gap: 1rem;
 }
 
+.grid > * { min-width: 0; }
+
 .grid.two { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 
 .item {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   min-height: 196px;
 }
 
@@ -549,9 +553,15 @@ h3 { margin: .6rem 0 .2rem; font-size: 1.05rem; }
   align-items: center;
   justify-content: space-between;
   gap: .5rem;
+  min-width: 0;
 }
 
+.card-top > * { min-width: 0; }
+
 .badge {
+  flex: 0 1 auto;
+  max-width: 100%;
+  overflow: hidden;
   padding: .28rem .65rem;
   border: 1px solid rgba(57, 230, 160, .24);
   border-radius: 999px;
@@ -560,6 +570,8 @@ h3 { margin: .6rem 0 .2rem; font-size: 1.05rem; }
   font-size: .72rem;
   font-weight: 800;
   letter-spacing: .02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .big-icon {
@@ -583,6 +595,7 @@ h3 { margin: .6rem 0 .2rem; font-size: 1.05rem; }
 }
 
 .avatar img, .detail-logo img { width: 100%; height: 100%; object-fit: cover; }
+.avatar.small-avatar { width: 30px; height: 30px; font-size: .68rem; }
 .detail-logo { width: 74px; height: 74px; margin: 0 auto .8rem; font-size: 2rem; }
 
 .card-actions {
