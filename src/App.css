@@ -834,7 +834,7 @@ h3 { margin: .6rem 0 .2rem; font-size: 1.05rem; }
 .global-search { position: relative; display: flex; align-items: center; gap: .5rem; }
 .global-search > svg { color: var(--green); font-size: .9rem; }
 .global-search input {
-  width: min(260px, 42vw);
+  width: min(220px, 42vw);
   padding: .5rem .75rem;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -895,7 +895,16 @@ h3 { margin: .6rem 0 .2rem; font-size: 1.05rem; }
 .search-icon { color: var(--green); }
 .search-results .muted { margin: 0; padding: .7rem; font-size: .82rem; }
 
-.refresh-btn { width: 34px; height: 34px; padding: 0; border-radius: 10px; }
+.refresh-btn {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 .65rem;
+  border-radius: 10px;
+  font-size: .8rem;
+  white-space: nowrap;
+}
+.refresh-btn svg { flex: 0 0 auto; }
+.refresh-btn:disabled { cursor: progress; opacity: .82; }
 .sync-state {
   display: inline-flex;
   align-items: center;

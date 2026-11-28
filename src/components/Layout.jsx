@@ -25,8 +25,16 @@ export function Layout() {
       </div>
       <div className="nav-tools">
         <GlobalSearch />
-        <button className="refresh-btn" type="button" onClick={() => dispatch(refreshAll())} disabled={busy} title="Rafraîchir depuis l'API">
-          <FaSyncAlt className={busy ? 'spin' : ''} /> <span>Actualiser</span>
+        <button
+          className="btn refresh-btn"
+          type="button"
+          onClick={() => dispatch(refreshAll())}
+          disabled={busy}
+          aria-label={busy ? 'Actualisation en cours' : 'Actualiser les données'}
+          aria-busy={busy}
+          title={busy ? 'Actualisation en cours…' : "Rafraîchir depuis l'API"}
+        >
+          <FaSyncAlt className={busy ? 'spin' : ''} /> <span>{busy ? 'Actualisation…' : 'Actualiser'}</span>
         </button>
         <DataStatus compact />
         <Link to="/logout" className="logout"><FaSignOutAlt /> Déconnexion</Link>
