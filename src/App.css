@@ -958,10 +958,13 @@ table.standings td:nth-child(2) { text-align: left; }
 .rank-mid { background: rgba(116, 220, 255, .12); color: var(--cyan); }
 .rank-bottom { background: rgba(255, 122, 122, .12); color: var(--danger); }
 
-.match-teams { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .55rem; }
-.match-teams .team-side { display: flex; align-items: center; gap: .45rem; min-width: 0; }
-.match-teams .team-home { justify-content: flex-end; text-align: right; }
-.match-teams .team-away { justify-content: flex-start; text-align: left; }
+.match-teams { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: .55rem; row-gap: .3rem; }
+.match-teams .team-side { display: contents; }
+.match-teams .team-home .avatar { grid-column: 1; grid-row: 1; justify-self: start; }
+.match-teams .team-home .team-name { grid-column: 1; grid-row: 2; text-align: left; }
+.match-teams .score { grid-column: 2; grid-row: 2; text-align: center; }
+.match-teams .team-away .avatar { grid-column: 3; grid-row: 1; justify-self: end; }
+.match-teams .team-away .team-name { grid-column: 3; grid-row: 2; text-align: right; }
 .match-teams .team-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; }
 .match-teams .logo { display: inline-grid; place-items: center; width: 34px; height: 34px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: rgba(57, 230, 160, .08); color: var(--green); font-size: .78rem; }
 .match-teams .logo img { width: 100%; height: 100%; object-fit: contain; }

@@ -54,7 +54,7 @@ export function MatchCard({ match }) {
     <div className="card-top"><span className="badge">{match.status}</span></div>
     <h3 className="match-teams" title={`${home.name} ${done ? `${show(match.homeScore)} - ${show(match.awayScore)}` : 'vs'} ${away.name}`}>
       <span className="team-side team-home" title={home.name}>
-        <span className="team-name">{home.name}</span>{teamBadge(home)}
+        {teamBadge(home)}<span className="team-name">{home.name}</span>
       </span>
       <span className="score">{done ? `${show(match.homeScore)} - ${show(match.awayScore)}` : 'vs'}</span>
       <span className="team-side team-away" title={away.name}>
