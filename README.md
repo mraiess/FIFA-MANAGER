@@ -26,7 +26,7 @@ npm run build
 
 ## Demo account
 
-The auth state starts empty, so a demo account is seeded in `src/store.js`:
+The auth state starts empty, so a demo account is seeded in `src/store/authReducer.js`:
 
 - **Email / username:** `admin`
 - **Password:** `admin`
@@ -80,8 +80,13 @@ The navbar is hidden on `/login` and `/register`. Add, edit, and logout routes r
 
 ## Code structure
 
-- `src/store.js` — Redux store, 7 reducers: the assignment's 5 (`leagues`, `clubs`, `players`, `matchs`, `auth`) plus the extras `standings` and `meta`; `combineReducers`, action creators, `loggerMiddleware`, `redux-thunk`, API mappers/thunks, concurrency-limited fetching, and offline seed data.
-- `src/App.jsx` — all routes, pages, and simple presentational components, including `GlobalSearch`, `DataStatus`, `InsightPanel`, `Bar`, and `StandingTable`.
+- `src/store.js` — thin re-export of the split store in `src/store/` (keeps existing `./store` imports working).
+- `src/store/` — Redux store split into `leagueReducer.js`, `clubReducer.js`, `playerReducer.js`, `matchReducer.js`, `authReducer.js`, the extras `standings` and `meta`, `rootReducer.js`, action creators, `loggerMiddlware.js`, `redux-thunk`, API mappers/thunks, concurrency-limited fetching, and offline seed data.
+- `src/App.jsx` — app composition only: `Provider`, `BrowserRouter`, the root refresh effect, and all routes.
+- `src/pages/` — page containers split by entity (`HomePage`, `LeaguesPage`, `ClubsPage`, `PlayersPage`, `MatchsPage`, `AuthPage`).
+- `src/components/` — shared layout and presentational components: `Layout`, `GlobalSearch`, `DataStatus`, `InsightPanel`, `Bar`, `StandingTable`, cards, and form helpers.
+- `src/hooks/` — reusable form and CRUD UI hooks.
+- `src/utils/` — shared helpers for sorting, IDs, dates, images, and match teams.
 - `src/App.css` — shared CSS for cards, grids, forms, filters, badges, navbar, charts, standings, and responsive layout. The premium visual direction combines the original **Dark Grid / Elliptical Green** preset from [tools.ui-layouts.com](https://tools.ui-layouts.com/) for the auth screen, bento/spotlight cards inspired by [ui.aceternity.com](https://ui.aceternity.com/), and glow/shimmer interactions inspired by [magicui.design](https://magicui.design/).
 
 ## Extras
