@@ -158,11 +158,3 @@ export function TableShell({ title, columns, children }) {
     </div>
   </section>;
 }
-
-export function Stat({ label, value }) {
-  return <div className="info"><span className="muted">{label}</span><strong>{show(value)}</strong></div>;
-}
-
-export function SelectAll() {
-  return <FaListOl />;
-}
