@@ -3,16 +3,17 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { FaArrowLeft, FaCalendarAlt, FaFutbol, FaPlus, FaUser } from 'react-icons/fa';
 import { add, edit } from '../store';
-import { Empty, Field, FormButtons, Info, Loading, Page, Stats } from '../components/common';
+import { Empty, Field, FormButtons, Info, Loading, Page, Skeleton, Stats } from '../components/common';
 import { PlayerCard } from '../components/cards';
 import { useForm } from '../hooks/useFormState';
 import { byId, isSyncing, show, sortBy } from '../utils/helpers';
 
 export function PlayersList() {
-  const { players, clubs } = useSelector((s) => s);
+  const { players, clubs, meta } = useSelector((s) => s);
   const [clubId, setClubId] = useState('');
   const [position, setPosition] = useState('');
   const [order, setOrder] = useState('name');
+  const loading = meta.loadingPlayers && players.length === 0;
   const positions = [...new Set(players.map((p) => p.position))];
   let list = players.filter((p) => (!clubId || p.clubId === Number(clubId)) && (!position || p.position === position));
   list = order === 'number' ? [...list].sort((a, b) => Number(a.number) - Number(b.number)) : order === 'age' ? [...list].sort((a, b) => a.age - b.age) : sortBy(list, order);
@@ -23,7 +24,8 @@ export function PlayersList() {
       <Field label="Filtrer par poste"><select value={position} onChange={(e) => setPosition(e.target.value)}><option value="">Tous</option>{positions.map((p) => <option key={p}>{p}</option>)}</select></Field>
       <Field label="Trier par"><select value={order} onChange={(e) => setOrder(e.target.value)}><option value="name">Nom</option><option value="number">Numéro</option><option value="age">Âge</option></select></Field>
     </div>
-    <div className="grid">{list.length ? list.map((p) => <PlayerCard key={p.id} player={p} />) : <Empty />}</div>
+    {loading ? <Skeleton count={8} label="Chargement des joueurs…" />
+      : <div className="grid">{list.length ? list.map((p) => <PlayerCard key={p.id} player={p} />) : <Empty />}</div>}
   </Page>;
 }
 

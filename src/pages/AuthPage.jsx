@@ -1,9 +1,50 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { FaFutbol } from 'react-icons/fa';
 import { clearError, login, register } from '../store';
 import { Field } from '../components/common';
+
+const BALL_KICK_INTERVAL = 8000;
+
+function AuthBall() {
+  const ballRef = useRef(null);
+
+  const kick = useCallback(() => {
+    const ball = ballRef.current;
+    if (!ball || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    ball.classList.remove('is-kicking');
+    void ball.getBoundingClientRect();
+    ball.classList.add('is-kicking');
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const intro = window.setTimeout(kick, 450);
+    const id = window.setInterval(() => {
+      if (document.visibilityState === 'visible') kick();
+    }, BALL_KICK_INTERVAL);
+    return () => {
+      window.clearTimeout(intro);
+      window.clearInterval(id);
+    };
+  }, [kick]);
+
+  return <span
+    className="auth-ball"
+    ref={ballRef}
+    aria-hidden="true"
+    title="Coup de pied !"
+    onClick={kick}
+    onAnimationEnd={(event) => {
+      if (event.target === event.currentTarget) {
+        event.currentTarget.classList.remove('is-kicking');
+      }
+    }}
+  >
+    <FaFutbol />
+  </span>;
+}
 
 export function Login() {
   const dispatch = useDispatch();
@@ -19,7 +60,7 @@ export function Login() {
     if (ok) navigate('/');
   };
   return <div className="auth-page"><form className="card auth-card" onSubmit={submit}>
-    <div className="auth-logo"><FaFutbol /></div><h1>Connexion</h1>
+    <div className="auth-logo"><AuthBall /></div><h1>Connexion</h1>
     <p className="muted">Compte de démonstration : admin / admin</p>
     <Field label="Nom utilisateur"><input value={username} onChange={(e) => { setUsername(e.target.value); dispatch(clearError()); }} required /></Field>
     <Field label="Mot de passe"><input type="password" value={password} onChange={(e) => { setPassword(e.target.value); dispatch(clearError()); }} required /></Field>
@@ -43,7 +84,7 @@ export function Register() {
     navigate('/login');
   };
   return <div className="auth-page"><form className="card auth-card" onSubmit={submit}>
-    <div className="auth-logo"><FaFutbol /></div><h1>Inscription</h1>
+    <div className="auth-logo"><AuthBall /></div><h1>Inscription</h1>
     {[['nom', 'Nom'], ['prenom', 'Prénom'], ['username', 'Nom utilisateur'], ['email', 'Email'], ['password', 'Mot de passe'], ['confirm', 'Confirmation mot de passe']].map(([name, label]) =>
       <Field key={name} label={label}><input type={name.includes('password') || name === 'confirm' ? 'password' : name === 'email' ? 'email' : 'text'} name={name} value={form[name]} onChange={change} required /></Field>)}
     {error && <p className="error">{error}</p>}

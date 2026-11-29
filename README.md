@@ -96,6 +96,7 @@ The navbar is hidden on `/login` and `/register`. Add, edit, and logout routes r
 - **Refresh button** — re-runs `refreshAll()` without reloading the page.
 - **League standings** — league details fetch and display the official table.
 - **Enhanced looks** — premium dark theme, responsive cards, badges, glows, and empty/error states.
+- **Soccer-ball loader** — loading and synchronisation states use the animated ball by [Pumbaa80 / Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Soccer_ball_animated.svg) (CC BY-SA 3.0), with a [static Commons fallback](https://commons.wikimedia.org/wiki/File:Soccer_ball.svg) for reduced-motion users.
 
 The recognizable pre-live snapshot is tagged `before-live-api-and-extras`; compare it with the current `tp9` branch to review the API conversion and extras.
 

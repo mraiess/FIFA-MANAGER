@@ -3,16 +3,17 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { FaArrowLeft, FaCalendarAlt, FaFutbol, FaPlus, FaTrophy, FaUser } from 'react-icons/fa';
 import { add, edit } from '../store';
-import { Empty, Field, FormButtons, Info, Loading, Page, Stats } from '../components/common';
+import { Empty, Field, FormButtons, Info, Loading, Page, Skeleton, Stats } from '../components/common';
 import { ClubCard, PlayerCard } from '../components/cards';
 import { useForm } from '../hooks/useFormState';
 import { byId, isSyncing, sortBy } from '../utils/helpers';
 
 export function ClubsList() {
-  const { clubs, leagues, players } = useSelector((s) => s);
+  const { clubs, leagues, players, meta } = useSelector((s) => s);
   const [leagueId, setLeagueId] = useState('');
   const [minPlayers, setMinPlayers] = useState(0);
   const [order, setOrder] = useState('name');
+  const loading = meta.loadingClubs && clubs.length === 0;
   let list = clubs.filter((c) => (!leagueId || c.leagueId === Number(leagueId)) && players.filter((p) => p.clubId === c.id).length >= minPlayers);
   list = order === 'players'
     ? [...list].sort((a, b) => players.filter((p) => p.clubId === b.id).length - players.filter((p) => p.clubId === a.id).length)
@@ -24,7 +25,8 @@ export function ClubsList() {
       <Field label="Nombre minimum de joueurs"><input type="number" min="0" value={minPlayers} onChange={(e) => setMinPlayers(Number(e.target.value))} /></Field>
       <Field label="Trier par"><select value={order} onChange={(e) => setOrder(e.target.value)}><option value="name">Nom</option><option value="players">Nombre de joueurs</option><option value="city">Ville</option></select></Field>
     </div>
-    <div className="grid">{list.length ? list.map((c) => <ClubCard key={c.id} club={c} />) : <Empty />}</div>
+    {loading ? <Skeleton count={6} label="Chargement des clubs…" />
+      : <div className="grid">{list.length ? list.map((c) => <ClubCard key={c.id} club={c} />) : <Empty />}</div>}
   </Page>;
 }
 

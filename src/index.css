@@ -11,3 +11,190 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+/* Real soccer-ball loader used by loading and synchronisation states. */
+.ball-loader {
+  position: relative;
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  line-height: 0;
+  vertical-align: middle;
+}
+
+.ball-loader picture,
+.ball-loader img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ball-loader::before {
+  content: '';
+  position: absolute;
+  inset: -35%;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 18%, var(--green) 28%, var(--cyan) 46%, transparent 58% 78%, var(--gold) 88%, transparent 100%);
+  filter: blur(.18rem);
+  opacity: .32;
+  animation: ball-loader-halo 4s linear infinite;
+}
+
+.ball-loader img {
+  filter: drop-shadow(0 0 .25rem rgba(57, 230, 160, .45)) drop-shadow(0 0 .5rem rgba(116, 220, 255, .24));
+}
+
+.ball-loader--large {
+  width: 4.25rem;
+  height: 4.25rem;
+  margin-right: .35rem;
+}
+
+.ball-loader--large::before {
+  inset: -12%;
+  filter: blur(.7rem);
+  opacity: .38;
+}
+
+@keyframes ball-loader-halo {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ball-loader::before { animation: none; }
+}
+
+/* API-aware skeletons shown only while a list has no data yet. */
+.skeleton-block {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  padding: 1.25rem 0 2rem;
+}
+
+.skeleton-block .ball-loader {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.skeleton-label {
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.skeleton-items {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+}
+
+.skeleton-grid {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.skeleton-list {
+  grid-template-columns: 1fr;
+}
+
+.skeleton-item {
+  display: grid;
+  gap: .75rem;
+  min-height: 7.5rem;
+  padding: 1rem;
+  overflow: hidden;
+}
+
+.skeleton-item > span {
+  display: block;
+  border-radius: 999px;
+}
+
+.skeleton-badge {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50% !important;
+}
+
+.skeleton-line {
+  width: 100%;
+  height: .85rem;
+}
+
+.skeleton-line-short {
+  width: 65%;
+}
+
+.skeleton-footer {
+  width: 45%;
+  height: .65rem;
+  margin-top: auto;
+}
+
+.shimmer {
+  background: linear-gradient(90deg, rgba(148, 163, 184, .1) 0%, rgba(148, 163, 184, .28) 45%, rgba(148, 163, 184, .1) 90%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer { animation: none; }
+}
+
+/* Soccer ball: clickable kick, replayed automatically in navbar and auth pages. */
+.brand-ball,
+.auth-ball {
+  display: inline-grid;
+  place-items: center;
+  line-height: 0;
+  cursor: pointer;
+  transform-origin: 50% 50%;
+  will-change: transform, filter;
+}
+
+.brand-ball svg,
+.auth-ball svg {
+  transform-origin: 50% 50%;
+}
+
+.brand-ball.is-kicking,
+.auth-ball.is-kicking {
+  animation: brand-kick .95s cubic-bezier(.2, .85, .25, 1);
+}
+
+.brand-ball.is-kicking svg,
+.auth-ball.is-kicking svg {
+  animation: brand-ball-spin .95s cubic-bezier(.2, .85, .25, 1);
+}
+
+@keyframes brand-kick {
+  0%   { transform: translateY(0) scale(1); filter: drop-shadow(0 0 10px rgba(57, 230, 160, .6)); }
+  16%  { transform: translateY(-2px) scale(1.2, .82) rotate(-8deg); }
+  46%  { transform: translateY(-13px) scale(1.1) rotate(7deg); filter: drop-shadow(0 0 22px rgba(57, 230, 160, 1)); }
+  72%  { transform: translateY(3px) scale(1.14, .86) rotate(-4deg); }
+  100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 10px rgba(57, 230, 160, .6)); }
+}
+
+@keyframes brand-ball-spin {
+  0%   { transform: rotate(0deg) scale(1); }
+  20%  { transform: rotate(90deg) scale(1.22, .84); }
+  48%  { transform: rotate(220deg) scale(.9, 1.14); }
+  72%  { transform: rotate(330deg) scale(1.08); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-ball,
+  .auth-ball,
+  .brand-ball.is-kicking,
+  .auth-ball.is-kicking,
+  .brand-ball.is-kicking svg,
+  .auth-ball.is-kicking svg { animation: none !important; }
+}

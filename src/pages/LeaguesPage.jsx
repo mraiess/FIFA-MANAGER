@@ -3,15 +3,16 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { FaArrowLeft, FaCalendarAlt, FaPlus, FaUsers } from 'react-icons/fa';
 import { add, edit, fetchLeagueStandings } from '../store';
-import { Empty, Field, FormButtons, Info, Loading, Page, StandingTable, Stats } from '../components/common';
+import { Empty, Field, FormButtons, Info, Loading, Page, Skeleton, StandingTable, Stats } from '../components/common';
 import { LeagueCard } from '../components/cards';
 import { useForm } from '../hooks/useFormState';
 import { byId, isSyncing, sortBy } from '../utils/helpers';
 
 export function LeaguesList() {
-  const leagues = useSelector((s) => s.leagues);
+  const { leagues, meta } = useSelector((s) => s);
   const [country, setCountry] = useState('');
   const [order, setOrder] = useState('name');
+  const loading = meta.loading && leagues.length === 0;
   const countries = [...new Set(leagues.map((l) => l.country))];
   let list = country ? leagues.filter((l) => l.country === country) : leagues;
   list = sortBy(list, order);
@@ -21,7 +22,8 @@ export function LeaguesList() {
       <Field label="Filtrer par pays"><select value={country} onChange={(e) => setCountry(e.target.value)}><option value="">Tous</option>{countries.map((c) => <option key={c}>{c}</option>)}</select></Field>
       <Field label="Trier par"><select value={order} onChange={(e) => setOrder(e.target.value)}><option value="name">Nom</option><option value="country">Pays</option><option value="year">Année</option></select></Field>
     </div>
-    <div className="grid">{list.length ? list.map((l) => <LeagueCard key={l.id} league={l} />) : <Empty />}</div>
+    {loading ? <Skeleton count={6} label="Chargement des championnats…" />
+      : <div className="grid">{list.length ? list.map((l) => <LeagueCard key={l.id} league={l} />) : <Empty />}</div>}
   </Page>;
 }
 
@@ -53,9 +55,17 @@ export function LeagueDetails() {
   const { leagues, clubs, matchs, standings, meta } = useSelector((s) => s);
   const league = byId(leagues, id);
   const rows = standings[Number(id)] || [];
+  const [standingsLoading, setStandingsLoading] = useState(false);
   useEffect(() => {
-    if (league?.slug) dispatch(fetchLeagueStandings(league.id));
-  }, [dispatch, league?.id, league?.slug]);
+    if (!league?.slug || rows.length) {
+      setStandingsLoading(false);
+      return undefined;
+    }
+    let active = true;
+    setStandingsLoading(true);
+    dispatch(fetchLeagueStandings(league.id)).finally(() => { if (active) setStandingsLoading(false); });
+    return () => { active = false; };
+  }, [dispatch, league?.id, league?.slug, rows.length]);
   if (!league && isSyncing(meta)) return <Loading label="Chargement du championnat…" />;
   if (!league) return <Page title="Championnat introuvable"><Link className="btn" to="/leagues">Retour</Link></Page>;
   return <Page title={league.name} subtitle={league.season} actions={<Link className="btn" to="/leagues"><FaArrowLeft /> Retour</Link>}>
@@ -69,7 +79,9 @@ export function LeagueDetails() {
       <Info label="Statut">{league.status}</Info>
     </div>
     <h2 className="section-title">Classement</h2>
-    <StandingTable rows={rows} />
+    {standingsLoading && !rows.length
+      ? <Skeleton variant="list" count={5} label="Chargement du classement…" />
+      : <StandingTable rows={rows} />}
   </Page>;
 }
 

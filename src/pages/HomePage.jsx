@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { FaCalendarAlt, FaExclamationTriangle, FaPlus, FaTrophy, FaUser, FaUsers } from 'react-icons/fa';
-import { DataStatus, Empty, InsightPanel, Page, Stats } from '../components/common';
+import { DataStatus, Empty, InsightPanel, Page, Skeleton, Stats } from '../components/common';
 import { MatchCard } from '../components/cards';
 import { matchTeam, when } from '../utils/helpers';
 
@@ -10,6 +10,7 @@ export function Home() {
   const { leagues, clubs, players, matchs, meta } = useSelector((s) => s);
   const upcoming = matchs.filter((m) => m.status !== 'Terminé').sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
   const next = upcoming[0];
+  const loading = meta.loading && !leagues.length && !clubs.length && !players.length && !matchs.length;
   return <Page title="Tableau de bord" subtitle="Toute la gestion de vos compétitions en un seul endroit">
     <div className="data-status"><DataStatus /><span className="muted">Dernière mise à jour : {when(meta.loadedAt)}</span></div>
     {meta.error && <p className="error-banner"><FaExclamationTriangle /> {meta.error}</p>}
@@ -33,15 +34,17 @@ export function Home() {
         <span className="hero-board-date">{next ? next.date.slice(0, 10) : 'Aucun match prévu'}</span>
       </div>
     </section>
-    <Stats items={[
-      { label: 'Championnats', value: leagues.length, icon: <FaTrophy /> },
-      { label: 'Clubs', value: clubs.length, icon: <FaUsers /> },
-      { label: 'Joueurs', value: players.length, icon: <FaUser /> },
-      { label: 'Matchs à venir', value: matchs.filter((m) => m.status !== 'Terminé').length, icon: <FaCalendarAlt /> },
-    ]} />
-    <InsightPanel leagues={leagues} clubs={clubs} players={players} matchs={matchs} />
-    <h2 className="section-title">Les 5 prochains matchs</h2>
-    <div className="grid">{upcoming.length ? upcoming.map((m) => <MatchCard key={m.id} match={m} />) : <Empty />}</div>
+    {loading ? <Skeleton count={4} label="Chargement du tableau de bord…" /> : <>
+      <Stats items={[
+        { label: 'Championnats', value: leagues.length, icon: <FaTrophy /> },
+        { label: 'Clubs', value: clubs.length, icon: <FaUsers /> },
+        { label: 'Joueurs', value: players.length, icon: <FaUser /> },
+        { label: 'Matchs à venir', value: matchs.filter((m) => m.status !== 'Terminé').length, icon: <FaCalendarAlt /> },
+      ]} />
+      <InsightPanel leagues={leagues} clubs={clubs} players={players} matchs={matchs} />
+      <h2 className="section-title">Les 5 prochains matchs</h2>
+      <div className="grid">{upcoming.length ? upcoming.map((m) => <MatchCard key={m.id} match={m} />) : <Empty />}</div>
+    </>}
   </Page>;
 }
 

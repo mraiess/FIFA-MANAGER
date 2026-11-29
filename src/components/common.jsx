@@ -9,12 +9,13 @@ import {
   FaExclamationTriangle,
   FaListOl,
   FaSearch,
-  FaSyncAlt,
   FaTrophy,
   FaUser,
   FaUsers,
 } from 'react-icons/fa';
 import { isImage, matchTeam, show, when } from '../utils/helpers';
+import animatedBall from '../assets/real-soccer-ball.svg';
+import staticBall from '../assets/real-soccer-ball-static.svg';
 
 export function Page({ title, subtitle, actions, children }) {
   return (
@@ -54,8 +55,37 @@ export function Empty({ text = 'Aucun élément pour le moment.' }) {
   return <p className="empty">{text}</p>;
 }
 
+export function BallLoader({ large = false }) {
+  return <span className={`ball-loader${large ? ' ball-loader--large' : ''}`} data-loader="soccer-ball" aria-hidden="true">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcSet={staticBall} />
+      <img src={animatedBall} alt="" />
+    </picture>
+  </span>;
+}
+
 export function Loading({ label = 'Chargement…' }) {
-  return <Page title={label}><p className="empty"><FaSyncAlt className="spin" /> Synchronisation des données…</p></Page>;
+  return <Page title={label}><p className="empty"><BallLoader large /> Synchronisation des données…</p></Page>;
+}
+
+export function Skeleton({ variant = 'grid', count = 6, label = 'Chargement des données…' }) {
+  const items = Array.from({ length: Math.max(1, count) }, (_, index) => index);
+  return (
+    <div className={`skeleton-block skeleton-${variant}`} role="status" aria-live="polite" aria-busy="true" aria-label={label}>
+      <BallLoader />
+      <span className="skeleton-label">{label}</span>
+      <div className={`skeleton-items ${variant === 'list' ? 'skeleton-list' : 'skeleton-grid'}`} aria-hidden="true">
+        {items.map((index) => (
+          <div className="skeleton-item card" key={index}>
+            <span className="skeleton-badge shimmer" />
+            <span className="skeleton-line shimmer" />
+            <span className="skeleton-line skeleton-line-short shimmer" />
+            <span className="skeleton-footer shimmer" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 // ---- Extras : synchronisation, recherche, graphiques ----
@@ -64,7 +94,7 @@ export function DataStatus({ compact = false }) {
   const busy = meta.loading || meta.loadingClubs || meta.loadingPlayers || meta.loadingMatchs;
   const label = busy ? 'Synchronisation…' : meta.error ? 'Données partielles' : 'Données à jour';
   return <span className={`sync-state ${busy ? 'is-busy' : meta.error ? 'is-warning' : 'is-ok'}`} title={meta.error || `Dernière mise à jour : ${when(meta.loadedAt)}`}>
-    {busy ? <FaSyncAlt className="spin" /> : meta.error ? <FaExclamationTriangle /> : <FaCheckCircle />}
+    {busy ? <BallLoader /> : meta.error ? <FaExclamationTriangle /> : <FaCheckCircle />}
     {!compact && <span>{label}</span>}
   </span>;
 }

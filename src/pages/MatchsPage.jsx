@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { FaArrowLeft, FaCalendarAlt, FaFutbol, FaPlus } from 'react-icons/fa';
 import { add, edit } from '../store';
-import { Empty, Field, FormButtons, Info, Loading, Page, Stats } from '../components/common';
+import { Empty, Field, FormButtons, Info, Loading, Page, Skeleton, Stats } from '../components/common';
 import { MatchCard } from '../components/cards';
 import { useForm } from '../hooks/useFormState';
 import { byId, isImage, isSyncing, matchTeam, sortBy } from '../utils/helpers';
@@ -11,10 +11,11 @@ import { byId, isImage, isSyncing, matchTeam, sortBy } from '../utils/helpers';
 const STATUSES = ['À venir', 'En cours', 'Terminé'];
 
 export function MatchsList() {
-  const { matchs, leagues } = useSelector((s) => s);
+  const { matchs, leagues, meta } = useSelector((s) => s);
   const [leagueId, setLeagueId] = useState('');
   const [status, setStatus] = useState('');
   const [order, setOrder] = useState('date');
+  const loading = meta.loadingMatchs && matchs.length === 0;
   let list = matchs.filter((m) => (!leagueId || m.leagueId === Number(leagueId)) && (!status || m.status === status));
   list = order === 'status' ? sortBy(list, 'status') : [...list].sort((a, b) => a.date.localeCompare(b.date));
   return <Page title="Matchs" subtitle={`${matchs.length} match(s) au total`}
@@ -24,7 +25,8 @@ export function MatchsList() {
       <Field label="Filtrer par statut"><select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">Tous</option>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select></Field>
       <Field label="Trier par"><select value={order} onChange={(e) => setOrder(e.target.value)}><option value="date">Date</option><option value="status">Statut</option></select></Field>
     </div>
-    <div className="grid">{list.length ? list.map((m) => <MatchCard key={m.id} match={m} />) : <Empty />}</div>
+    {loading ? <Skeleton count={6} label="Chargement des matchs…" />
+      : <div className="grid">{list.length ? list.map((m) => <MatchCard key={m.id} match={m} />) : <Empty />}</div>}
   </Page>;
 }
 

@@ -4,6 +4,13 @@ import { mapLeague, mapClub, mapPlayer, mapMatch, mapStandings } from './mappers
 
 const uniqueBy = (list) => [...new Map(list.filter((x) => x.id).map((x) => [x.id, x])).values()];
 
+// Only the well-known competitions are exposed: this keeps clubs, players and
+// fixtures focused on the leagues whose detail/standings are verified.
+const FAMOUS_LEAGUES = new Set([
+  'eng.1', 'esp.1', 'ger.1', 'ita.1', 'fra.1', 'ned.1', 'por.1',
+  'bra.1', 'arg.1', 'mex.1', 'usa.1', 'ksa.1', 'jpn.1',
+]);
+
 // getJson() file les requêtes et respecte le rythme de l'API ; un petit
 // nombre de workers suffit et évite d'accumuler des appels en attente.
 const MAX_REQUESTS = 2;
@@ -43,7 +50,9 @@ const loadLeagues = () => async (dispatch, getState) => {
   dispatch({ type: 'data/loading' });
   try {
     const data = await getJson(`${API}/leagues`);
-    const list = data.leagues.map(mapLeague);
+    // On n'expose que les compétitions connues : leurs clubs, joueurs, matchs
+    // et classements sont vérifiés, contrairement au catalogue complet de l'API.
+    const list = data.leagues.filter((league) => FAMOUS_LEAGUES.has(league.slug)).map(mapLeague);
     dispatch({ type: 'leagues/set', payload: list });
     return list;
   } catch (error) {
