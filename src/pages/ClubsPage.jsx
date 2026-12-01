@@ -1,3 +1,4 @@
+// Pages clubs : liste, creation, detail et edition.
 import React, { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -8,6 +9,7 @@ import { ClubCard, PlayerCard } from '../components/cards';
 import { useForm } from '../hooks/useFormState';
 import { byId, isSyncing, sortBy } from '../utils/helpers';
 
+// Liste des clubs avec filtres par championnat et nombre minimum de joueurs.
 export function ClubsList() {
   const { clubs, leagues, players, meta } = useSelector((s) => s);
   const [leagueId, setLeagueId] = useState('');
@@ -30,6 +32,7 @@ export function ClubsList() {
   </Page>;
 }
 
+// Formulaire d'ajout ou d'edition d'un club.
 export function ClubForm({ club }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -43,7 +46,7 @@ export function ClubForm({ club }) {
   return <Page title={club ? 'Modifier le club' : 'Ajouter un club'}>
     <form className="card form" onSubmit={submit}>
       <div className="row"><Field label="Nom"><input name="name" value={form.name} onChange={change} required /></Field>
-        <Field label="Abréviation"><input name="abbreviation" value={form.abbreviation} onChange={change} /></Field></div>
+        <Field label="Abreviation"><input name="abbreviation" value={form.abbreviation} onChange={change} /></Field></div>
       <div className="row"><Field label="Ville"><input name="city" value={form.city} onChange={change} /></Field>
         <Field label="Pays"><input name="country" value={form.country} onChange={change} /></Field></div>
       <div className="row"><Field label="Championnat"><select name="leagueId" value={form.leagueId} onChange={change}>{leagues.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></Field>
@@ -53,24 +56,25 @@ export function ClubForm({ club }) {
   </Page>;
 }
 
+// Detail d'un club : infos, joueurs, matchs et statistiques.
 export function ClubDetails() {
   const { id } = useParams();
   const { clubs, leagues, players, matchs, meta } = useSelector((s) => s);
   const club = byId(clubs, id);
   if (!club && isSyncing(meta)) return <Loading label="Chargement du club…" />;
   if (!club) return <Page title="Club introuvable"><Link className="btn" to="/clubs">Retour</Link></Page>;
-  const played = matchs.filter((m) => m.status === 'Terminé' && (m.homeClubId === club.id || m.awayClubId === club.id));
+  const played = matchs.filter((m) => m.status === 'Termine' && (m.homeClubId === club.id || m.awayClubId === club.id));
   const wins = played.filter((m) => (m.homeClubId === club.id && m.homeScore > m.awayScore) || (m.awayClubId === club.id && m.awayScore > m.homeScore)).length;
   const squad = players.filter((p) => p.clubId === club.id);
   return <Page title={club.name} subtitle={club.abbreviation} actions={<Link className="btn" to="/clubs"><FaArrowLeft /> Retour</Link>}>
     <Stats items={[
       { label: 'Joueurs', value: squad.length, icon: <FaUser /> },
-      { label: 'Matchs joués', value: played.length, icon: <FaCalendarAlt /> },
-      { label: 'Matchs gagnés', value: wins, icon: <FaTrophy /> },
+      { label: 'Matchs joues', value: played.length, icon: <FaCalendarAlt /> },
+      { label: 'Matchs gagnes', value: wins, icon: <FaTrophy /> },
     ]} />
     <div className="card details">
       <div className="detail-logo">{club.logo ? <img src={club.logo} alt="logo" /> : <FaFutbol />}</div>
-      <Info label="Nom">{club.name}</Info><Info label="Abréviation">{club.abbreviation}</Info>
+      <Info label="Nom">{club.name}</Info><Info label="Abreviation">{club.abbreviation}</Info>
       <Info label="Pays">{club.country}</Info><Info label="Ville">{club.city}</Info>
       <Info label="Championnat">{byId(leagues, club.leagueId)?.name}</Info>
     </div>
@@ -79,6 +83,7 @@ export function ClubDetails() {
   </Page>;
 }
 
+// Formulaire d'edition d'un club existant.
 export function EditClub() {
   const { id } = useParams();
   const clubs = useSelector((s) => s.clubs);

@@ -1,6 +1,7 @@
 // ---- Mappers API -> format du sujet ----
 import { toNumber, toFrenchStatus, toFrenchPosition, logoFrom, localDate } from './apiHelpers';
 
+// Convertit un championnat API vers le format interne de l'application.
 export const mapLeague = (l) => ({
   id: toNumber(l.id),
   slug: l.slug,
@@ -12,6 +13,7 @@ export const mapLeague = (l) => ({
   status: l.season?.current ? 'active' : 'suspendu',
 });
 
+// Convertit un club API vers le format interne, en le reliant a son championnat.
 export const mapClub = (c, leagueId, leagueSlug) => ({
   id: toNumber(c.id),
   name: c.displayName || c.name,
@@ -23,6 +25,7 @@ export const mapClub = (c, leagueId, leagueSlug) => ({
   leagueSlug,
 });
 
+// Convertit un joueur API vers le format interne, en le reliant a son club.
 export const mapPlayer = (p, clubId, leagueSlug) => ({
   id: toNumber(p.id),
   name: p.fullName || p.displayName || [p.firstName, p.lastName].filter(Boolean).join(' '),
@@ -34,6 +37,7 @@ export const mapPlayer = (p, clubId, leagueSlug) => ({
   photo: '', // la API ne fournit pas de portraits dans les effectifs
 });
 
+// Convertit un evenement fixture API vers le format match interne.
 export const mapMatch = (event, leagueId, teams = {}) => {
   const comp = event.competitions?.[0] || {};
   const home = comp.competitors?.find((c) => c.homeAway === 'home');
@@ -48,23 +52,25 @@ export const mapMatch = (event, leagueId, teams = {}) => {
     leagueId,
     homeClubId: homeId,
     awayClubId: awayId,
-    homeTeam: home?.team?.displayName || home?.team?.name || homeTeam.name || home?.team?.abbreviation || `Équipe ${homeId || '?'}`,
-    awayTeam: away?.team?.displayName || away?.team?.name || awayTeam.name || away?.team?.abbreviation || `Équipe ${awayId || '?'}`,
+    homeTeam: home?.team?.displayName || home?.team?.name || homeTeam.name || home?.team?.abbreviation || `Equipe ${homeId || '?'}`,
+    awayTeam: away?.team?.displayName || away?.team?.name || awayTeam.name || away?.team?.abbreviation || `Equipe ${awayId || '?'}`,
     homeLogo: logoFrom(home?.team || {}) || homeTeam.logo || '',
     awayLogo: logoFrom(away?.team || {}) || awayTeam.logo || '',
     date: localDate(comp.date || event.date),
-    homeScore: status === 'À venir' ? null : Number(home?.score ?? 0),
-    awayScore: status === 'À venir' ? null : Number(away?.score ?? 0),
+    homeScore: status === 'A venir' ? null : Number(home?.score ?? 0),
+    awayScore: status === 'A venir' ? null : Number(away?.score ?? 0),
     status,
     duration: Number(comp.status?.clock) > 0 ? Math.round(Number(comp.status.clock) / 60) : 90,
     scorers: [],
   };
 };
 
+// Convertit les donnees de classement API en lignes triees par points.
 export const mapStandings = (data) => {
   const rows = [];
   (data.children || []).forEach((child) => {
     (child.standings?.entries || []).forEach((entry) => {
+      // Lit une statistique numerique depuis l'entree de classement.
       const stat = (name) => entry.stats?.find((s) => s.name === name)?.displayValue ?? 0;
       rows.push({
         teamId: toNumber(entry.team?.id),

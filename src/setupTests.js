@@ -1,5 +1,3 @@
-// jest-dom adds custom jest matchers for asserting on DOM nodes.
-// allows you to do things like:
-// expect(element).toHaveTextContent(/react/i)
-// learn more: https://github.com/testing-library/jest-dom
+// Configuration de test : ajoute les matchers Jest DOM pour les assertions sur les nœuds du DOM.
+// Permet des assertions comme expect(element).toHaveTextContent(/react/i).
 import '@testing-library/jest-dom';

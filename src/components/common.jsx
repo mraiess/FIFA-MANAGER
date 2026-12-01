@@ -1,3 +1,4 @@
+// Composants UI partages : mise en page, formulaires, etats de chargement, recherche et tableaux.
 import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -17,6 +18,7 @@ import { isImage, matchTeam, show, when } from '../utils/helpers';
 import animatedBall from '../assets/real-soccer-ball.svg';
 import staticBall from '../assets/real-soccer-ball-static.svg';
 
+// Enveloppe de page avec titre, sous-titre et zone d'actions.
 export function Page({ title, subtitle, actions, children }) {
   return (
     <main className="page">
@@ -29,6 +31,7 @@ export function Page({ title, subtitle, actions, children }) {
   );
 }
 
+// Grille de statistiques affichant des cartes icône/valeur/libelle.
 export function Stats({ items }) {
   return <div className="stats">{items.map((s) => (
     <div className="stat card" key={s.label}>
@@ -39,22 +42,27 @@ export function Stats({ items }) {
   ))}</div>;
 }
 
+// Ligne d'information label/valeur pour les vues detail.
 export function Info({ label, children }) {
   return <div className="info"><span className="muted">{label}</span><strong>{show(children)}</strong></div>;
 }
 
+// Champ de formulaire avec libelle et contrôle enfant.
 export function Field({ label, children }) {
   return <label className="field"><span>{label}</span>{children}</label>;
 }
 
+// Boutons de formulaire : retour et soumission.
 export function FormButtons({ back }) {
   return <div className="form-actions"><Link className="btn ghost" to={back}><FaArrowLeft /> Retour</Link><button className="btn" type="submit">Enregistrer</button></div>;
 }
 
-export function Empty({ text = 'Aucun élément pour le moment.' }) {
+// Message affiche lorsqu'une liste ou section est vide.
+export function Empty({ text = 'Aucun element pour le moment.' }) {
   return <p className="empty">{text}</p>;
 }
 
+// Indicateur de chargement anime en forme de ballon.
 export function BallLoader({ large = false }) {
   return <span className={`ball-loader${large ? ' ball-loader--large' : ''}`} data-loader="soccer-ball" aria-hidden="true">
     <picture>
@@ -64,11 +72,13 @@ export function BallLoader({ large = false }) {
   </span>;
 }
 
+// Ecran de chargement plein page avec message.
 export function Loading({ label = 'Chargement…' }) {
-  return <Page title={label}><p className="empty"><BallLoader large /> Synchronisation des données…</p></Page>;
+  return <Page title={label}><p className="empty"><BallLoader large /> Synchronisation des donnees…</p></Page>;
 }
 
-export function Skeleton({ variant = 'grid', count = 6, label = 'Chargement des données…' }) {
+// Squelette de chargement pour les listes en grille ou en liste.
+export function Skeleton({ variant = 'grid', count = 6, label = 'Chargement des donnees…' }) {
   const items = Array.from({ length: Math.max(1, count) }, (_, index) => index);
   return (
     <div className={`skeleton-block skeleton-${variant}`} role="status" aria-live="polite" aria-busy="true" aria-label={label}>
@@ -89,16 +99,18 @@ export function Skeleton({ variant = 'grid', count = 6, label = 'Chargement des 
 }
 
 // ---- Extras : synchronisation, recherche, graphiques ----
+// Indicateur compact ou detaille de l'etat de synchronisation des donnees.
 export function DataStatus({ compact = false }) {
   const meta = useSelector((s) => s.meta);
   const busy = meta.loading || meta.loadingClubs || meta.loadingPlayers || meta.loadingMatchs;
-  const label = busy ? 'Synchronisation…' : meta.error ? 'Données partielles' : 'Données à jour';
-  return <span className={`sync-state ${busy ? 'is-busy' : meta.error ? 'is-warning' : 'is-ok'}`} title={meta.error || `Dernière mise à jour : ${when(meta.loadedAt)}`}>
+  const label = busy ? 'Synchronisation…' : meta.error ? 'Donnees partielles' : 'Donnees a jour';
+  return <span className={`sync-state ${busy ? 'is-busy' : meta.error ? 'is-warning' : 'is-ok'}`} title={meta.error || `Derniere mise a jour : ${when(meta.loadedAt)}`}>
     {busy ? <BallLoader /> : meta.error ? <FaExclamationTriangle /> : <FaCheckCircle />}
     {!compact && <span>{label}</span>}
   </span>;
 }
 
+// Barre de recherche globale sur championnats, clubs, joueurs et matchs.
 export function GlobalSearch() {
   const navigate = useNavigate();
   const { leagues, clubs, players, matchs } = useSelector((s) => s);
@@ -120,16 +132,17 @@ export function GlobalSearch() {
   const go = (to) => { navigate(to); setQuery(''); };
   return <form className="global-search" onSubmit={(e) => { e.preventDefault(); if (results[0]) go(results[0].to); }}>
     <FaSearch />
-    <input aria-label="Recherche globale" placeholder="Rechercher une équipe, un joueur, un match…" value={query} onChange={(e) => setQuery(e.target.value)} />
+    <input aria-label="Recherche globale" placeholder="Rechercher une equipe, un joueur, un match…" value={query} onChange={(e) => setQuery(e.target.value)} />
     {query && <button className="search-clear" type="button" onClick={() => setQuery('')} aria-label="Effacer">×</button>}
     {query && <div className="search-results">
       {results.length ? results.map((r) => <button type="button" key={`${r.to}-${r.label}`} onClick={() => go(r.to)}>
         <span className="search-icon">{r.icon}</span><span><strong>{r.label}</strong><small>{r.detail}</small></span>
-      </button>) : <p className="muted">Aucun résultat pour « {query} »</p>}
+      </button>) : <p className="muted">Aucun resultat pour « {query} »</p>}
     </div>}
   </form>;
 }
 
+// Tableau de classement d'un championnat.
 export function StandingTable({ rows }) {
   if (!rows?.length) return <Empty text="Classement indisponible pour ce championnat." />;
   return <div className="table-wrap"><table className="standings">
@@ -142,16 +155,18 @@ export function StandingTable({ rows }) {
   </table></div>;
 }
 
+// Barre horizontale simple pour les graphiques de synthese.
 export const Bar = ({ label, value, max, color = 'green' }) => <div className="bar-row">
   <span>{label}</span>
   <div className="bar-track"><div className={`bar-fill ${color}`} style={{ width: `${Math.min(100, Math.round((value / (max || 1)) * 100))}%` }} /></div>
   <strong>{value}</strong>
 </div>;
 
+// Panneau d'insights : statistiques agregees sur ligues, clubs, joueurs et matchs.
 export function InsightPanel({ leagues, clubs, players, matchs }) {
-  const scheduled = matchs.filter((m) => m.status === 'À venir').length;
+  const scheduled = matchs.filter((m) => m.status === 'A venir').length;
   const live = matchs.filter((m) => m.status === 'En cours').length;
-  const done = matchs.filter((m) => m.status === 'Terminé').length;
+  const done = matchs.filter((m) => m.status === 'Termine').length;
   const byCountry = Object.entries(leagues.reduce((acc, l) => ({ ...acc, [l.country || 'Autre']: (acc[l.country || 'Autre'] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1]).slice(0, 4);
   const biggest = [...leagues].sort((a, b) => (b.statistics?.clubs || 0) - (a.statistics?.clubs || 0)).slice(0, 5);
   const maxClubs = Math.max(1, ...biggest.map((l) => l.statistics?.clubs || 0));
@@ -162,21 +177,22 @@ export function InsightPanel({ leagues, clubs, players, matchs }) {
       {biggest.map((l) => <Bar key={l.id} label={l.name} value={l.statistics?.clubs || 0} max={maxClubs} />)}
     </div>
     <div className="card insight-card">
-      <h3><FaListOl /> Répartition des matchs</h3>
-      <Bar label="À venir" value={scheduled} max={matchs.length || 1} color="green" />
+      <h3><FaListOl /> Repartition des matchs</h3>
+      <Bar label="A venir" value={scheduled} max={matchs.length || 1} color="green" />
       <Bar label="En cours" value={live} max={matchs.length || 1} color="cyan" />
-      <Bar label="Terminés" value={done} max={matchs.length || 1} color="gold" />
+      <Bar label="Termines" value={done} max={matchs.length || 1} color="gold" />
       <p className="muted insight-note">{clubs.length} clubs et {players.length} joueurs suivis en direct depuis l'API.</p>
     </div>
     <div className="card insight-card">
-      <h3><FaTrophy /> Pays les plus représentés</h3>
+      <h3><FaTrophy /> Pays les plus representes</h3>
       {byCountry.map(([country, n]) => <Bar key={country} label={country} value={n} max={maxCountry} color="gold" />)}
-      <p className="muted insight-note">Données actualisées automatiquement au chargement.</p>
+      <p className="muted insight-note">Donnees actualisees automatiquement au chargement.</p>
     </div>
   </section>;
 }
 
-// Petits composants de tableau utilisés par les vues détaillées.
+// Petits composants de tableau utilises par les vues detaillees.
+// Enveloppe de tableau avec titre et en-tetes de colonnes.
 export function TableShell({ title, columns, children }) {
   return <section className="card table-shell">
     <h3>{title}</h3>

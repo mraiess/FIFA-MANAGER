@@ -1,3 +1,4 @@
+// Point d'entree React : definit les routes de l'application et initialise le chargement des donnees.
 import React, { useEffect } from 'react';
 import { Provider, useDispatch } from 'react-redux';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
@@ -11,6 +12,7 @@ import { MatchsList, MatchDetails, MatchForm, EditMatch } from './pages/MatchsPa
 import { Login, Register } from './pages/AuthPage';
 import './App.css';
 
+// Composant racine : declenche la synchronisation initiale et declare toutes les routes.
 function Root() {
   const dispatch = useDispatch();
   useEffect(() => { dispatch(refreshAll()); }, [dispatch]);
@@ -42,6 +44,7 @@ function Root() {
   </Routes>;
 }
 
+// Composant App : monte le store Redux et le routeur autour de l'application.
 export default function App() {
   return <Provider store={store}><BrowserRouter><Root /></BrowserRouter></Provider>;
 }

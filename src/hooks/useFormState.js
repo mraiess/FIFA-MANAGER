@@ -1,6 +1,7 @@
+// Hook partage pour la gestion d'etat des formulaires.
 import { useState } from 'react';
 
-// État de formulaire partagé par les pages d'ajout / d'édition.
+// Etat de formulaire partage par les pages d'ajout / d'edition.
 export function useForm(initial) {
   const [form, setForm] = useState(initial);
   const change = (e) => {

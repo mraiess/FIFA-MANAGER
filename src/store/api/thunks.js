@@ -1,19 +1,19 @@
-// ---- Thunks ----
+// ---- Thunks : chargement API, mapping et orchestration des synchronisations ----
 import { API, getJson, apiLeagueId, clearApiCache } from './apiHelpers';
 import { mapLeague, mapClub, mapPlayer, mapMatch, mapStandings } from './mappers';
 
+// Deduplique une liste d'objets par identifiant.
 const uniqueBy = (list) => [...new Map(list.filter((x) => x.id).map((x) => [x.id, x])).values()];
 
-// Only the well-known competitions are exposed: this keeps clubs, players and
-// fixtures focused on the leagues whose detail/standings are verified.
+// Ensemble des competitions exposees : garde des ligues verifiees et pertinentes.
 const FAMOUS_LEAGUES = new Set([
   'eng.1', 'esp.1', 'ger.1', 'ita.1', 'fra.1', 'ned.1', 'por.1',
   'bra.1', 'arg.1', 'mex.1', 'usa.1', 'ksa.1', 'jpn.1',
 ]);
 
-// getJson() file les requêtes et respecte le rythme de l'API ; un petit
-// nombre de workers suffit et évite d'accumuler des appels en attente.
+// Nombre maximum de workers concurrents pour les requetes API.
 const MAX_REQUESTS = 2;
+// Execute un worker sur une liste avec concurrence limitee et capture les erreurs.
 const mapLimited = async (items, limit, worker) => {
   const results = new Array(items.length);
   let cursor = 0;
@@ -30,28 +30,31 @@ const mapLimited = async (items, limit, worker) => {
   return results;
 };
 
-// Un seul avertissement concis, même si plusieurs sous-requêtes échouent.
+// Signale une erreur partielle concise quand des sous-requetes echouent.
 const reportErrors = (dispatch, results, label) => {
   const failed = results.filter((r) => !r.ok).length;
   if (failed) dispatch({ type: 'data/error', payload: `${label} : ${failed} ressource(s) indisponible(s)` });
   return failed;
 };
+// Transforme une promesse en resultat {ok,value/error} sans lever d'exception.
 const settle = (promise) => promise.then((value) => ({ ok: true, value })).catch((error) => ({ ok: false, error }));
 
-// StrictMode et clics répétés ne doivent pas relancer la même récupération.
+// Ensemble des thunks en cours pour eviter les doublons d'execution.
 const inflightThunks = new Set();
+// Enveloppe un thunk pour empecher les executions concurrentes du meme nom.
 const dedupe = (name, thunk) => (dispatch, getState) => {
   if (inflightThunks.has(name)) return Promise.resolve(getState());
   inflightThunks.add(name);
   return Promise.resolve(thunk(dispatch, getState)).finally(() => inflightThunks.delete(name));
 };
 
+// Charge les championnats connus depuis l'API et met a jour le store.
 const loadLeagues = () => async (dispatch, getState) => {
   dispatch({ type: 'data/loading' });
   try {
     const data = await getJson(`${API}/leagues`);
-    // On n'expose que les compétitions connues : leurs clubs, joueurs, matchs
-    // et classements sont vérifiés, contrairement au catalogue complet de l'API.
+    // On n'expose que les competitions connues : leurs clubs, joueurs, matchs
+    // et classements sont verifies, contrairement au catalogue complet de l'API.
     const list = data.leagues.filter((league) => FAMOUS_LEAGUES.has(league.slug)).map(mapLeague);
     dispatch({ type: 'leagues/set', payload: list });
     return list;
@@ -63,6 +66,7 @@ const loadLeagues = () => async (dispatch, getState) => {
   }
 };
 
+// Charge les clubs pour les championnats presents dans le store.
 const loadClubs = () => async (dispatch, getState) => {
   const leagues = getState().leagues;
   if (!leagues.length) return getState().clubs;
@@ -81,6 +85,7 @@ const loadClubs = () => async (dispatch, getState) => {
   return getState().clubs;
 };
 
+// Charge les effectifs des clubs (limites) et met a jour les joueurs.
 const loadPlayers = () => async (dispatch, getState) => {
   const clubs = getState().clubs;
   if (!clubs.length) return getState().players;
@@ -99,13 +104,14 @@ const loadPlayers = () => async (dispatch, getState) => {
   return getState().players;
 };
 
+// Charge les fixtures programmes par championnat et les normalise en matchs.
 const loadMatchs = () => async (dispatch, getState) => {
   const leagues = getState().leagues;
   if (!leagues.length) return getState().matchs;
   dispatch({ type: 'data/loadingMatchs' });
   try {
-    // Les classements sont chargés à la demande dans la fiche championnat :
-    // inutile de récupérer 35 classements ici, les données de clubs suffisent.
+    // Les classements sont charges a la demande dans la fiche championnat :
+    // inutile de recuperer 35 classements ici, les donnees de clubs suffisent.
     const results = await mapLimited(leagues, MAX_REQUESTS, async (league) => {
       const fixtures = await settle(getJson(`${API}/${league.slug}/fixtures?status=scheduled&limit=200`));
       const teams = {};
@@ -130,6 +136,7 @@ const loadMatchs = () => async (dispatch, getState) => {
   return getState().matchs;
 };
 
+// Charge le classement d'un championnat et l'enregistre dans le store.
 const loadLeagueStandings = (leagueId) => async (dispatch, getState) => {
   const slug = apiLeagueId(getState(), leagueId);
   try {
@@ -140,17 +147,24 @@ const loadLeagueStandings = (leagueId) => async (dispatch, getState) => {
   }
 };
 
+// Thunks publics : chargent les championnats avec deduplication.
 export const fetchLeagues = () => dedupe('leagues', loadLeagues());
+// Thunk public : charge les clubs avec deduplication.
 export const fetchClubs = () => dedupe('clubs', loadClubs());
+// Thunk public : charge les joueurs avec deduplication.
 export const fetchPlayers = () => dedupe('players', loadPlayers());
+// Thunk public : charge les matchs avec deduplication.
 export const fetchMatchs = () => dedupe('matchs', loadMatchs());
+// Thunk public : charge le classement d'un championnat avec deduplication.
 export const fetchLeagueStandings = (leagueId) => dedupe(`standings-${leagueId}`, loadLeagueStandings(leagueId));
 
+// Promesse partagee pour eviter les rafraîchissements globaux concurrents.
 let refreshPromise = null;
+// Rafraîchit toutes les donnees en vidant le cache puis en chaînant les chargements.
 export const refreshAll = () => (dispatch) => {
   if (refreshPromise) return refreshPromise;
   refreshPromise = (async () => {
-    // Le bouton « Actualiser » doit relire l'API, malgré le cache anti-429.
+    // Le bouton « Actualiser » doit relire l'API, malgre le cache anti-429.
     clearApiCache();
     await dispatch(fetchLeagues());
     await dispatch(fetchClubs());

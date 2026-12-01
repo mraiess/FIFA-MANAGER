@@ -1,3 +1,4 @@
+// Pages championnats : liste, creation, detail/classement et edition.
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -8,6 +9,7 @@ import { LeagueCard } from '../components/cards';
 import { useForm } from '../hooks/useFormState';
 import { byId, isSyncing, sortBy } from '../utils/helpers';
 
+// Liste des championnats avec filtre par pays et tri.
 export function LeaguesList() {
   const { leagues, meta } = useSelector((s) => s);
   const [country, setCountry] = useState('');
@@ -20,13 +22,14 @@ export function LeaguesList() {
     actions={<Link className="btn" to="/addLeague"><FaPlus /> Ajouter un championnat</Link>}>
     <div className="filters">
       <Field label="Filtrer par pays"><select value={country} onChange={(e) => setCountry(e.target.value)}><option value="">Tous</option>{countries.map((c) => <option key={c}>{c}</option>)}</select></Field>
-      <Field label="Trier par"><select value={order} onChange={(e) => setOrder(e.target.value)}><option value="name">Nom</option><option value="country">Pays</option><option value="year">Année</option></select></Field>
+      <Field label="Trier par"><select value={order} onChange={(e) => setOrder(e.target.value)}><option value="name">Nom</option><option value="country">Pays</option><option value="year">Annee</option></select></Field>
     </div>
     {loading ? <Skeleton count={6} label="Chargement des championnats…" />
       : <div className="grid">{list.length ? list.map((l) => <LeagueCard key={l.id} league={l} />) : <Empty />}</div>}
   </Page>;
 }
 
+// Formulaire d'ajout ou d'edition d'un championnat.
 export function LeagueForm({ league }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -42,13 +45,14 @@ export function LeagueForm({ league }) {
       <Field label="Nom"><input name="name" value={form.name} onChange={change} required /></Field>
       <Field label="Pays"><input name="country" value={form.country} onChange={change} required /></Field>
       <Field label="Saison"><input name="season" value={form.season} onChange={change} required /></Field>
-      <div className="row"><Field label="Année"><input type="number" name="year" value={form.year} onChange={change} /></Field>
+      <div className="row"><Field label="Annee"><input type="number" name="year" value={form.year} onChange={change} /></Field>
         <Field label="Statut"><select name="status" value={form.status} onChange={change}><option value="active">actif</option><option value="suspendu">suspendu</option></select></Field></div>
       <FormButtons back="/leagues" />
     </form>
   </Page>;
 }
 
+// Detail d'un championnat : infos, stats, clubs lies et classement.
 export function LeagueDetails() {
   const { id } = useParams();
   const dispatch = useDispatch();
@@ -75,7 +79,7 @@ export function LeagueDetails() {
     ]} />
     <div className="card details">
       <Info label="Nom">{league.name}</Info><Info label="Pays">{league.country}</Info>
-      <Info label="Saison">{league.season}</Info><Info label="Année">{league.year}</Info>
+      <Info label="Saison">{league.season}</Info><Info label="Annee">{league.year}</Info>
       <Info label="Statut">{league.status}</Info>
     </div>
     <h2 className="section-title">Classement</h2>
@@ -85,6 +89,7 @@ export function LeagueDetails() {
   </Page>;
 }
 
+// Formulaire d'edition d'un championnat existant.
 export function EditLeague() {
   const { id } = useParams();
   const leagues = useSelector((s) => s.leagues);

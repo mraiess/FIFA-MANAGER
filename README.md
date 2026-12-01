@@ -81,7 +81,7 @@ The navbar is hidden on `/login` and `/register`. Add, edit, and logout routes r
 ## Code structure
 
 - `src/store.js` — thin re-export of the split store in `src/store/` (keeps existing `./store` imports working).
-- `src/store/` — Redux store split into `leagueReducer.js`, `clubReducer.js`, `playerReducer.js`, `matchReducer.js`, `authReducer.js`, the extras `standings` and `meta`, `rootReducer.js`, action creators, `loggerMiddlware.js`, `redux-thunk`, API mappers/thunks, concurrency-limited fetching, and offline seed data.
+- `src/store/` — Redux store split into `leagueReducer.js`, `clubReducer.js`, `playerReducer.js`, `matchReducer.js`, `authReducer.js`, the extras `standings` and `meta`, `rootReducer.js`, action creators, `loggerMiddleware.js`, `redux-thunk`, API mappers/thunks, concurrency-limited fetching, and offline seed data.
 - `src/App.jsx` — app composition only: `Provider`, `BrowserRouter`, the root refresh effect, and all routes.
 - `src/pages/` — page containers split by entity (`HomePage`, `LeaguesPage`, `ClubsPage`, `PlayersPage`, `MatchsPage`, `AuthPage`).
 - `src/components/` — shared layout and presentational components: `Layout`, `GlobalSearch`, `DataStatus`, `InsightPanel`, `Bar`, `StandingTable`, cards, and form helpers.

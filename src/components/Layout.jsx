@@ -1,3 +1,4 @@
+// Composants de structure : garde d'authentification, barre de navigation et deconnexion.
 import React, { useCallback, useEffect, useRef } from 'react';
 import { Link, NavLink, Navigate, Outlet } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -5,12 +6,15 @@ import { FaCalendarAlt, FaFutbol, FaInfoCircle, FaSignOutAlt, FaSyncAlt, FaTroph
 import { logout, refreshAll } from '../store';
 import { DataStatus, GlobalSearch } from './common';
 
+// Intervalle entre les animations automatiques du ballon du logo.
 const LOGO_KICK_INTERVAL = 8000;
 
+// Route gardee : redirige vers /login si l'utilisateur n'est pas authentifie.
 export function Protected({ children }) {
   return useSelector((s) => s.auth.isAuthenticated) ? children : <Navigate to="/login" replace />;
 }
 
+// Layout principal : affiche la navigation, les outils globaux et le contenu protege.
 export function Layout() {
   const dispatch = useDispatch();
   const meta = useSelector((s) => s.meta);
@@ -57,7 +61,7 @@ export function Layout() {
         FIFA Manager
       </Link>
       <div className="nav-links">
-        <NavLink to="/about"><FaInfoCircle /> À propos</NavLink>
+        <NavLink to="/about"><FaInfoCircle /> A propos</NavLink>
         <NavLink to="/leagues"><FaTrophy /> Championnats</NavLink>
         <NavLink to="/clubs"><FaUsers /> Clubs</NavLink>
         <NavLink to="/matchs"><FaCalendarAlt /> Matchs</NavLink>
@@ -70,20 +74,21 @@ export function Layout() {
           type="button"
           onClick={() => dispatch(refreshAll())}
           disabled={busy}
-          aria-label={busy ? 'Actualisation en cours' : 'Actualiser les données'}
+          aria-label={busy ? 'Actualisation en cours' : 'Actualiser les donnees'}
           aria-busy={busy}
           title={busy ? 'Actualisation en cours…' : "Rafraîchir depuis l'API"}
         >
           <FaSyncAlt className={busy ? 'spin' : ''} /> <span>{busy ? 'Actualisation…' : 'Actualiser'}</span>
         </button>
         <DataStatus compact />
-        <Link to="/logout" className="logout"><FaSignOutAlt /> Déconnexion</Link>
+        <Link to="/logout" className="logout"><FaSignOutAlt /> Deconnexion</Link>
       </div>
     </nav>
     <Protected><Outlet /></Protected>
   </>;
 }
 
+// Composant de deconnexion : vide la session puis redirige vers la page de connexion.
 export function Logout() {
   const dispatch = useDispatch();
   useEffect(() => { dispatch(logout()); }, [dispatch]);
